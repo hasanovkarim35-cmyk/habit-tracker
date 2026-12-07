@@ -92,3 +92,73 @@ input[type=text]{width:100%;font:inherit;font-size:18px;padding:12px 0;border:0;
  <div class="acts"><button class="go" id="save">Сохранить</button><button class="alt" id="cancel">Отмена</button></div>
  <button class="del" id="del" style="display:none">Удалить привычку</button>
 </div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KEY="habits-v1",FK="focus-v1";
+var Q=[["Мы то, что мы постоянно делаем. Совершенство — это не действие, а привычка.","Уилл Дюрант"],["Путь в тысячу ли начинается с первого шага.","Лао-цзы"],["Капля камень точит не силой, а частым падением.","Овидий"],["Сначала мы создаём привычки, потом привычки создают нас.","Джон Драйден"],["Не то беда, что мало времени, а то, что мы много его теряем.","Сенека"],["Нет попутного ветра тому, кто не знает, в какую гавань плыть.","Сенека"],["Пока мы откладываем, жизнь проходит.","Сенека"],["Что не приносит пользы рою, не приносит пользы и пчеле.","Марк Аврелий"],["Препятствие на пути становится самим путём.","Марк Аврелий"],["Победа над собой — первая и лучшая из побед.","Платон"],["Я знаю, что ничего не знаю.","Сократ"],["Мало знать, надо и применять; мало хотеть, надо и делать.","Иоганн Гёте"],["Единственный способ делать великие дела — любить то, что ты делаешь.","Стив Джобс"],["Гений — это один процент вдохновения и девяносто девять процентов потения.","Томас Эдисон"],["Время — деньги.","Бенджамин Франклин"],["Рано ложиться и рано вставать — здоровье, богатство и ум наживать.","Бенджамин Франклин"],["Не важно, как медленно ты идёшь, главное — не останавливаться.","Конфуций"],["Лучшее время посадить дерево было двадцать лет назад. Следующее лучшее — сейчас.","Китайская пословица"],["Тот, кто сдвигает гору, начинает с того, что уносит маленькие камни.","Китайская пословица"],["Краткость — сестра таланта.","Антон Чехов"],["В человеке должно быть всё прекрасно: и лицо, и одежда, и душа, и мысли.","Антон Чехов"],["Человек создан для счастья, как птица для полёта.","Владимир Короленко"],["Если хочешь быть счастливым — будь им.","Козьма Прутков"],["Нельзя объять необъятное.","Козьма Прутков"],["Кто ясно мыслит, тот ясно излагает.","Никола Буало"],["Самое трудное — решиться действовать, остальное зависит только от упорства.","Амелия Эрхарт"],["Если не можешь лететь — беги, не можешь бежать — иди, не можешь идти — ползи.","Мартин Лютер Кинг"],["Настоящее путешествие — не в поиске новых земель, а в новом взгляде.","Марсель Пруст"],["И вечный бой! Покой нам только снится.","Александр Блок"],["Делай что должно, и будь что будет.","Французская пословица"],["Привычка — вторая натура.","Латинская пословица"],["Дорогу осилит идущий.","Пословица"],["Терпение и труд всё перетрут.","Пословица"],["Повторение — мать учения.","Пословица"],["Тише едешь — дальше будешь.","Пословица"],["Что посеешь, то и пожнёшь.","Пословица"],["Утро вечера мудренее.","Пословица"],["Волков бояться — в лес не ходить.","Пословица"],["Глаза боятся, а руки делают.","Пословица"],["Лучше поздно, чем никогда.","Пословица"],["Без труда не вытащишь и рыбку из пруда.","Пословица"],["Рим не сразу строился.","Пословица"],["Семь раз отмерь, один раз отрежь.","Пословица"],["Хорошее начало — половина дела.","Пословица"],["Не боги горшки обжигают.","Пословица"],["Вода камень точит.","Пословица"],["Дело мастера боится.","Пословица"],["Кто не рискует, тот не пьёт шампанского.","Пословица"],["Жизнь прожить — не поле перейти.","Пословица"],["Сделал дело — гуляй смело.","Пословица"]];
+function ld(k){try{var r=localStorage.getItem(k);if(r)return JSON.parse(r)}catch(e){}return null}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ago(n){var d=new Date();d.setDate(d.getDate()-n);return d}
+var habits=ld(KEY)||[{id:1,name:"Стакан воды утром",done:{}},{id:2,name:"Читать 20 минут",done:{}},{id:3,name:"Растяжка",done:{}}];
+var focus=ld(FK)||{};
+var editing=null,armed=false,WD=["вс","пн","вт","ср","чт","пт","сб"];
+function streak(h){var n=0,i=h.done[key(ago(0))]?0:1;while(h.done[key(ago(i))]){n++;i++}return n}
+function pl(n){var a=n%10,b=n%100;return(a==1&&b!=11)?"день":(a>=2&&a<=4&&(b<10||b>=20))?"дня":"дней"}
+  function render(){
+ var today=key(ago(0)),L=$("list");L.innerHTML="";
+ $("date").textContent=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ if(!habits.length)L.innerHTML='<div class="empty">Пока пусто. Добавьте одну небольшую привычку.</div>';
+ habits.forEach(function(h){
+  var s=streak(h),r=document.createElement("div");r.className="row";
+  var w="";for(var i=6;i>=0;i--){var d=ago(i),k=key(d);w+='<button class="d'+(h.done[k]?" on":"")+'" data-k="'+k+'" aria-label="'+WD[d.getDay()]+' '+d.getDate()+'"><i></i></button>'}
+  r.innerHTML='<button class="chk'+(h.done[today]?" on":"")+'" aria-label="Отметить сегодня"></button><div style="min-width:0"><button class="nm" style="max-width:100%"></button><div class="wk">'+w+'<span class="st">'+(s?s+" "+pl(s):"")+'</span></div></div>';
+  r.querySelector(".nm").textContent=h.name;
+  r.querySelector(".nm").onclick=function(){openSheet(h)};
+  r.querySelector(".chk").onclick=function(){tog(h,today)};
+  r.querySelectorAll(".d").forEach(function(b){b.onclick=function(){tog(h,b.dataset.k)}});
+  L.appendChild(r);
+ });
+ renderStats();
+}
+function tog(h,k){if(h.done[k])delete h.done[k];else h.done[k]=1;sv(KEY,habits);render()}
+var off=0;
+function rnd(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function renderQuote(){var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),L=Q.length,c=Math.floor(n/L),p=(n%L+off)%L,r=rnd(c+777),a=[],i,j,t;for(i=0;i<L;i++)a.push(i);for(i=L-1;i>0;i--){j=Math.floor(r()*(i+1));t=a[i];a[i]=a[j];a[j]=t}var q=Q[a[p]];$("q").textContent="«"+q[0]+"»";$("qa").textContent=q[1]}
+$("more").onclick=function(){off++;renderQuote()};
+function renderStats(){
+ var H=$("heat");H.innerHTML="";
+ for(var i=27;i>=0;i--){var k=key(ago(i)),c=0;habits.forEach(function(h){if(h.done[k])c++});
+  var e=document.createElement("i");e.style.opacity=habits.length?(c?0.15+0.85*c/habits.length:0.07):0.07;e.title=k;H.appendChild(e)}
+ var S=$("stats");S.innerHTML="";
+ habits.forEach(function(h){var c=0;for(var i=0;i<30;i++)if(h.done[key(ago(i))])c++;
+  var p=Math.round(c/30*100),el=document.createElement("div");el.className="stat";
+  el.innerHTML='<div><span class="n"></span><span>'+p+'%</span></div><div class="bar"><b style="width:'+p+'%"></b></div>';
+  el.querySelector(".n").textContent=h.name;S.appendChild(el)});
+}
+  /* tabs */
+var T=[].slice.call($("nav").children);
+T.forEach(function(b,i){b.onclick=function(){T.forEach(function(x,j){x.classList.toggle("on",i==j);$("t"+j).classList.toggle("on",i==j)});window.scrollTo(0,0)}});
+/* sheet */
+function openSheet(h){editing=h||null;armed=false;$("sh").textContent=h?"Изменить привычку":"Новая привычка";$("inp").value=h?h.name:"";$("del").style.display=h?"block":"none";$("del").textContent="Удалить привычку";$("scrim").classList.add("on");$("sheet").classList.add("on");setTimeout(function(){$("inp").focus()},220)}
+function closeSheet(){$("scrim").classList.remove("on");$("sheet").classList.remove("on")}
+$("add").onclick=function(){openSheet(null)};$("cancel").onclick=closeSheet;$("scrim").onclick=closeSheet;
+$("save").onclick=function(){var n=$("inp").value.trim();if(!n){$("inp").focus();return}if(editing)editing.name=n;else habits.push({id:Date.now(),name:n,done:{}});sv(KEY,habits);closeSheet();render()};
+$("inp").addEventListener("keydown",function(e){if(e.key==="Enter")$("save").click()});
+$("del").onclick=function(){if(!armed){armed=true;$("del").textContent="Точно удалить?";return}habits=habits.filter(function(x){return x!==editing});sv(KEY,habits);closeSheet();render()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+/* focus timer */
+var mins=25,left=25*60,end=0,iv=null;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function sess(){$("sess").textContent="Сессий сегодня: "+(focus[key(new Date())]||0)}
+function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));$("tm").textContent=fmt(left);if(left<=0){stop();if(mins>5){var k=key(new Date());focus[k]=(focus[k]||0)+1;sv(FK,focus);sess()}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}$("start").textContent="Старт";left=mins*60;$("tm").textContent=fmt(left)}}
+function stop(){clearInterval(iv);iv=null}
+$("start").onclick=function(){if(iv){stop();$("start").textContent="Продолжить";return}end=Date.now()+left*1000;iv=setInterval(tick,500);$("start").textContent="Пауза"};
+$("reset").onclick=function(){stop();left=mins*60;$("tm").textContent=fmt(left);$("start").textContent="Старт"};
+$("seg").querySelectorAll("button").forEach(function(b){b.onclick=function(){mins=+b.dataset.m;$("seg").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x==b)});$("reset").click()}});
+sess();renderQuote();render();
+})();
+</script>
+</body>
+</html>
